@@ -79,7 +79,7 @@ freely. All are field-tested on the same lab.
 
 | Path | Notes | Guide |
 | --- | --- | --- |
-| **HAProxy** (default) | Linux, SSL bridging, Coraza WAF, security headers, rate limiting; handles the OWA WebSocket | [04](docs/04-haproxy-ssl-bridging.md) |
+| **HAProxy** (default) | Linux, SSL bridging, Coraza WAF, security headers, rate limiting, per-vdir Exchange backends with NTLM-safe pinning, AD FS endpoint lockdown; handles the OWA WebSocket. Field notes from production in the guide | [04](docs/04-haproxy-ssl-bridging.md) |
 | **AD FS WAP** | Microsoft's native AD FS proxy on Windows; no WAF; **browser OWA hangs on the notification WebSocket** - front OWA with HAProxy | [10](docs/10-wap-variant.md) |
 | **Hybrid** | HAProxy in front of WAP - keeps the WAF + WebSocket handling and the supported AD FS proxy | [10](docs/10-wap-variant.md) |
 
