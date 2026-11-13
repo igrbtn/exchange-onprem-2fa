@@ -105,6 +105,11 @@ AD FS claim rules downstream expect. After changing this attribute on an existin
 **Remove imported users** then **Sync all users** (Action menu), or the old records keep the
 wrong username.
 
+> If users must sign in by e-mail and the e-mail address is **not** the UPN (or you cannot
+> make the UPN the Keycloak username), passing the NameID through as the UPN gives Exchange a
+> user that does not exist (`UpnClaimMissing`). Use the lookup variant in
+> [12-upn-email-mismatch.md](12-upn-email-mismatch.md) instead.
+
 > Gotcha: when you create realm sub-components via REST/kcadm, the `parentId` must be the
 > **realm UUID** (`GET /admin/realms/corp` -> `.id`), NOT the realm name. Using the name
 > orphans the component - the LDAP sync reports "0 imported" and login silently fails.

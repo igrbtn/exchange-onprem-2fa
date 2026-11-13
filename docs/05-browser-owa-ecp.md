@@ -36,6 +36,10 @@ Add-AdfsRelyingPartyTrust -Name 'Exchange ECP' -Identifier 'https://mail.corp.ex
 > The `RegExReplace(...)` turns the UPN into `DOMAIN\user` - the AD store query
 > `;objectSid;{0}` requires that format, not the UPN (otherwise POLICY3826).
 
+These rules assume the incoming UPN claim is the real AD UPN **and** that its prefix equals
+the sAMAccountName. If the IdP sends an e-mail address that differs from the UPN, replace them
+with an AD lookup by `mail` - see [12-upn-email-mismatch.md](12-upn-email-mismatch.md).
+
 ## 2. Point Exchange at AD FS
 
 Import the AD FS token-signing certificate into the Trusted Root store on Exchange, then:

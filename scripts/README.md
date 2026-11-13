@@ -16,6 +16,12 @@ Run order:
 | 6 | `exchange/configure-owa-ecp-adfs.ps1` | Exchange (EMS) |
 | 7 | `client/enable-modern-auth-client.ps1` | Windows 11 client |
 
+Optional, instead of the rules from step 5 when the UPN differs from the e-mail address
+(see [../docs/12-upn-email-mismatch.md](../docs/12-upn-email-mismatch.md)):
+`adfs/set-owa-ecp-claims-ad-lookup.ps1` on the AD FS server - replaces the OWA/ECP issuance
+rules with an AD lookup (by `mail` by default), backs up the current rules, `-DebugRule` shows
+the incoming claims in the token.
+
 PowerShell scripts assume the AD FS module / Exchange Management Shell is available. The shell
 script needs `kcadm.sh` on PATH and Keycloak admin credentials in environment variables.
 

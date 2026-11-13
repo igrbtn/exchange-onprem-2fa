@@ -134,3 +134,21 @@ Get-ADObject -LDAPFilter '(|(cn=SystemMailbox*)(cn=FederatedEmail*)(cn=Migration
 Those clients do not support on-prem AD FS modern auth and fall back to Basic auth.
 **Fix:** use Outlook Classic (Windows), macOS Mail, or iOS Mail. Scope any Basic-auth
 allowance narrowly and understand it bypasses the second factor.
+
+### 17. OWA `errorfe.aspx?msg=UpnClaimMissing` after a successful AD FS / Keycloak login
+
+The token reached Exchange without a UPN claim. AD FS did not fail - an issuance rule either
+did not match the incoming claim or its AD lookup returned nothing (which AD FS treats as
+success). Typical cause: the UPN differs from the e-mail address and the IdP
+sends something that is not the UPN.
+**Fix:** inspect the token and resolve UPN + SID with an AD lookup -
+[12-upn-email-mismatch.md](12-upn-email-mismatch.md).
+
+### 18. ID4216 "The ClaimType 'Role' must be of format 'namespace'/'name'"
+
+A pass-all rule (`c:[] => issue(claim = c);`) on a WS-Federation Relying Party Trust forwards a
+Keycloak attribute with a short name (`Role`). WS-Fed tokens are SAML 1.1, which requires
+`namespace/name` claim types, so AD FS aborts the sign-in.
+**Fix:** never pass IdP attributes through to OWA/ECP as-is. To see what arrives, use the
+re-issuing debug rule from [12-upn-email-mismatch.md](12-upn-email-mismatch.md), section 1.
+

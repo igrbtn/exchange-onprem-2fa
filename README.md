@@ -68,6 +68,11 @@ Outlook M365 Apps / 2021 Retail 2304+. See [docs/01-prerequisites.md](docs/01-pr
 Two independent choices - the **second-factor engine** and the **reverse proxy** - combine
 freely. All are field-tested on the same lab.
 
+> **UPN differs from the e-mail address?** The default rules pass the IdP's NameID to Exchange
+> as the UPN. If your users sign in by e-mail and `mail` != `userPrincipalName`, see
+> [docs/12-upn-email-mismatch.md](docs/12-upn-email-mismatch.md) (AD FS resolves the address to
+> UPN + SID).
+
 ### Second-factor engine (how TOTP is enforced)
 
 | Mode | How | External components | Guide |
@@ -92,7 +97,7 @@ freely. All are field-tested on the same lab.
 ## Repository layout
 
 ```
-docs/     step-by-step guides (00..11)
+docs/     step-by-step guides (00..12)
 scripts/  PowerShell (AD FS, Exchange, client, WAP, adfs-mfa) + Keycloak helpers
 config/   HAProxy, Coraza WAF, Keycloak login theme (templates)
 ```
