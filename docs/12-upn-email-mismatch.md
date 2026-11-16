@@ -86,6 +86,25 @@ The value comes from the Keycloak user's **Email** field, which the LDAP federat
 AD `mail` (User federation -> LDAP -> Mappers -> `email`). A user with an empty Email cannot
 sign in through this path.
 
+### Sign-in by AD logon name, by e-mail, or both
+
+What the user types on the Keycloak page is independent of what goes into the NameID. With the
+lookup in place the Keycloak username no longer has to be the UPN, so it can be the familiar
+AD logon name:
+
+| Setting | Value | Effect |
+| --- | --- | --- |
+| User federation -> LDAP -> **Username LDAP attribute** | `sAMAccountName` | users sign in with the AD logon name |
+| Realm settings -> Login -> **Login with email** | `On` | the same field also accepts the e-mail address |
+| Realm settings -> Login -> **Email as username** | `Off` | |
+
+Field-tested: changing the Username LDAP attribute alone was enough, existing users were not
+re-imported, and both forms of sign-in work. "Login with email" requires unique e-mail
+addresses in the realm (it cannot be combined with "Duplicate emails").
+
+The NameID stays `email` whichever way the user signed in, so the AD FS rule below is
+unaffected.
+
 ## 3. AD FS: resolve the e-mail to UPN + SID
 
 The Claims Provider Trust already passes `nameidentifier` through

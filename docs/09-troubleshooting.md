@@ -92,8 +92,9 @@ Either the theme cache is serving the old theme, or `login.ftl` is missing its l
 
 The LDAP federation `usernameLDAPAttribute` is `cn` (or `sAMAccountName`), so Keycloak matches
 the entered UPN against the wrong attribute.
-**Fix:** set `usernameLDAPAttribute = userPrincipalName`, remove imported users, run a full
-sync.
+**Fix:** set `usernameLDAPAttribute = userPrincipalName`. If already-imported users still show
+the old username afterwards, remove imported users and run a full sync (see the caveat in
+[02-adfs-keycloak.md](02-adfs-keycloak.md), section 3.1).
 
 ### 11. Keycloak realm sub-component silently orphaned / LDAP sync reports "0 imported"
 

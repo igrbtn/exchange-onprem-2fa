@@ -101,9 +101,14 @@ Realm -> **User federation** -> **Add Ldap provider**:
 
 **Setting `usernameLDAPAttribute = userPrincipalName`** (not `cn`, not `sAMAccountName`) makes
 the login identifier the UPN and the SAML `NameID` equal to the UPN - which is exactly what the
-AD FS claim rules downstream expect. After changing this attribute on an existing provider,
-**Remove imported users** then **Sync all users** (Action menu), or the old records keep the
-wrong username.
+AD FS claim rules downstream expect.
+
+After changing this attribute on an existing provider, open one already-imported user and look
+at its **Username**. On a production Keycloak the change was picked up as is: the `username`
+mapper followed the provider setting, existing users kept signing in and kept their TOTP. In
+the lab the old records kept the wrong username; only in that case do **Remove imported
+users** then **Sync all users** (Action menu) - and try it on one user first, because data
+Keycloak holds for an imported user (enrolled TOTP included) may go with the record.
 
 > If users must sign in by e-mail and the e-mail address is **not** the UPN (or you cannot
 > make the UPN the Keycloak username), passing the NameID through as the UPN gives Exchange a
