@@ -158,7 +158,7 @@ NLA. The refusals were tried with a scripted MS-TSGU client, not just by reading
   opened the tunnel, not who logged on. Keep NLA on and restrict RDP rights on the targets.
 - **Revocation does not cut live sessions.** Removing the role stops new files only.
 - **RDP from inside is untouched.** Users on the LAN can still reach 3389 directly unless you
-  firewall it.
+  firewall it. A second factor on the server itself is described in [16](16-rdp-logon-agent.md).
 - No UDP transport, so high-latency links feel slower than with the Windows role.
 - macOS, iOS and Android clients were not tested. According to the rdpgw documentation they have
   to open the downloaded file; typing the gateway into the app does not work with OpenID.

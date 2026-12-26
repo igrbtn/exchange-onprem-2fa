@@ -23,6 +23,9 @@ Browser --https://guac.corp.example--> HAProxy --> Guacamole --> Keycloak: passw
 | User is limited to their own account | no | name is filled in by Keycloak | the page passes on the same account |
 | Several monitors, USB, best performance | yes | no | no |
 
+All three guard the entrance from outside. For RDP from inside the LAN see [16](16-rdp-logon-agent.md),
+an in-house agent on the server.
+
 ## 1. Name and certificate
 
 `guac.corp.example` -> HAProxy, and a certificate for that name, as in [13](13-rd-gateway.md).

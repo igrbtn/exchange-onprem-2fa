@@ -110,6 +110,12 @@ in the Microsoft HTML5 client; mstsc from outside is refused.
 
 [![RD Web Access after one sign-in with a one-time code](docs/media/rdweb-2fa.gif)](docs/media/rdweb-2fa.mp4)
 
+[16-rdp-logon-agent.md](docs/16-rdp-logon-agent.md) puts TOTP **on the server's own RDP logon**, so it also
+covers connections from inside the LAN: mstsc asks for name and password, the server only for the code.
+This one is an **in-house agent that is not published**; the page describes how it works and its limits.
+
+[![mstsc with name and password, then a one-time code on the server](docs/media/rdp-agent-2fa.gif)](docs/media/rdp-agent-2fa.mp4)
+
 ### Which to pick
 
 - **Fastest working baseline:** HAProxy + Keycloak - follow [02](docs/02-adfs-keycloak.md) -> [08](docs/08-keycloak-login-theme.md).
@@ -119,7 +125,7 @@ in the Microsoft HTML5 client; mstsc from outside is refused.
 ## Repository layout
 
 ```
-docs/     step-by-step guides (00..15), media/ with the RDP demos
+docs/     step-by-step guides (00..16), media/ with the RDP demos
 scripts/  PowerShell (AD FS, Exchange, client, WAP, adfs-mfa) + Keycloak helpers
 config/   HAProxy, Coraza WAF, rdpgw, Guacamole, sign-in page for RD Web, Keycloak login theme (templates)
 ```
@@ -135,7 +141,7 @@ This is the default path (HAProxy + Keycloak). For the other modes, see [Modes a
 5. Wire browser 2FA (OWA/ECP): [docs/05-browser-owa-ecp.md](docs/05-browser-owa-ecp.md).
 6. Wire rich-client 2FA (Outlook): [docs/06-rich-client-outlook.md](docs/06-rich-client-outlook.md).
 7. Mobile EAS + Keycloak theming: [docs/07-eas-mobile.md](docs/07-eas-mobile.md), [docs/08-keycloak-login-theme.md](docs/08-keycloak-login-theme.md).
-8. Optional, RDP through the same 2FA: [docs/13-rd-gateway.md](docs/13-rd-gateway.md) (mstsc) or [docs/14-guacamole.md](docs/14-guacamole.md) (browser) or [docs/15-rd-web-access.md](docs/15-rd-web-access.md) (Microsoft RDS).
+8. Optional, RDP through the same 2FA: [docs/13-rd-gateway.md](docs/13-rd-gateway.md) (mstsc) or [docs/14-guacamole.md](docs/14-guacamole.md) (browser) or [docs/15-rd-web-access.md](docs/15-rd-web-access.md) (Microsoft RDS). For connections from inside the LAN see [docs/16-rdp-logon-agent.md](docs/16-rdp-logon-agent.md) (in-house agent, description only).
 9. When something breaks: [docs/09-troubleshooting.md](docs/09-troubleshooting.md) (+ the per-variant troubleshooting in [10](docs/10-wap-variant.md)/[11](docs/11-native-adfs-totp.md)).
 
 ## Naming convention used in docs
@@ -160,7 +166,7 @@ Passwords, thumbprints, and client secrets are always placeholders like
 ## Status
 
 Validated end-to-end: OWA/ECP browser TOTP, Coraza WAF on OWA, Outlook Classic modern auth
-(MAPI + EWS OAuth), macOS/iOS Mail EAS, RD Gateway TOTP with mstsc on Windows 11, RDP in the browser with Guacamole and with Microsoft RD Web Access. Contributions and issues welcome.
+(MAPI + EWS OAuth), macOS/iOS Mail EAS, RD Gateway TOTP with mstsc on Windows 11, RDP in the browser with Guacamole and with Microsoft RD Web Access, TOTP at the RDP logon with the in-house agent. Contributions and issues welcome.
 
 ## License
 
