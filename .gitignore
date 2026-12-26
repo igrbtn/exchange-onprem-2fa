@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 config/rdpgw/rdpgw.yaml
+config/guacamole/001-create-schema.sql
+*.p12
 *.pfx
 *.key
 *.crt

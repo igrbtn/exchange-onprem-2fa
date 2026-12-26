@@ -11,8 +11,11 @@
 #   export KC_ADMIN=admin KC_ADMIN_PASSWORD=...        # never put the password on the command line
 #   ./create-rdgw-client.sh
 # Needs kcadm.sh in PATH, or set KCADM=/opt/keycloak/bin/kcadm.sh. No Keycloak at hand - use its image:
-#   docker run --rm -i -e KC_URL -e KC_REALM -e RDGW_FQDN -e KC_ADMIN -e KC_ADMIN_PASSWORD \
+#   docker run --rm -i -e KC_URL -e KC_REALM -e RDGW_FQDN -e CLIENT_ID -e IMPLICIT -e REDIRECT_URI -e KC_ADMIN -e KC_ADMIN_PASSWORD \
 #     -e KCADM=/opt/keycloak/bin/kcadm.sh --entrypoint bash quay.io/keycloak/keycloak:26.7 -s < create-rdgw-client.sh
+# The other web variants use the same flow and role with their own client:
+#   CLIENT_ID=guacamole IMPLICIT=true REDIRECT_URI=https://guac.corp.example/
+#   CLIENT_ID=rdweb REDIRECT_URI=https://rds.corp.example/oauth2/callback
 # Safe to re-run: existing objects are kept. The client secret is NOT printed; the last
 # line shows the command that reads it.
 set -euo pipefail
@@ -22,6 +25,9 @@ KCADM="${KCADM:-kcadm.sh}"
 ROLE="${ROLE:-rdgw-users}"
 FLOW="${FLOW:-browser-rdgw}"
 CLIENT_ID="${CLIENT_ID:-rdpgw}"
+REDIRECT_URI="${REDIRECT_URI:-https://$RDGW_FQDN/callback}"
+IMPLICIT="${IMPLICIT:-false}"      # true only for Guacamole: it knows no other OIDC flow
+if [ "$IMPLICIT" = true ]; then CODE=false; else CODE=true; fi
 CFG="$(mktemp)"
 trap 'rm -f "$CFG"' EXIT
 
@@ -70,10 +76,17 @@ fi
 
 client="$(csv "clients?clientId=$CLIENT_ID" id)"
 if [ -z "$client" ]; then
-  client="$(kc create clients -r "$KC_REALM" -i -s "clientId=$CLIENT_ID" -s "name=RD Gateway" \
-    -s protocol=openid-connect -s publicClient=false -s standardFlowEnabled=true \
-    -s implicitFlowEnabled=false -s directAccessGrantsEnabled=false -s serviceAccountsEnabled=false \
-    -s "redirectUris=[\"https://$RDGW_FQDN/callback\"]")"
+  client="$(kc create clients -r "$KC_REALM" -i -s "clientId=$CLIENT_ID" -s "name=$CLIENT_ID" \
+    -s protocol=openid-connect -s "publicClient=$IMPLICIT" -s "standardFlowEnabled=$CODE" \
+    -s "implicitFlowEnabled=$IMPLICIT" -s directAccessGrantsEnabled=false -s serviceAccountsEnabled=false \
+    -s "redirectUris=[\"$REDIRECT_URI\"]")"
+fi
+mapped=no
+while IFS=, read -r _ n; do if [ "$n" = realm-roles ]; then mapped=yes; fi; done \
+  <<<"$(csv "clients/$client/protocol-mappers/models" id,name)"
+if [ "$mapped" = no ]; then
+  # the applications see the realm roles as "groups"
+  kc create "clients/$client/protocol-mappers/models" -r "$KC_REALM" -b '{"name":"realm-roles","protocol":"openid-connect","protocolMapper":"oidc-usermodel-realm-role-mapper","config":{"claim.name":"groups","multivalued":"true","jsonType.label":"String","id.token.claim":"true","access.token.claim":"true","userinfo.token.claim":"true"}}' >/dev/null
 fi
 kc update "clients/$client" -r "$KC_REALM" -s "authenticationFlowBindingOverrides={\"browser\":\"$flow_id\"}"
 

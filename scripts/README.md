@@ -27,6 +27,7 @@ script needs `kcadm.sh` on PATH and Keycloak admin credentials in environment va
 
 Optional, RDP through the same 2FA (see [../docs/13-rd-gateway.md](../docs/13-rd-gateway.md)):
 `keycloak/create-rdgw-client.sh` - OIDC client, role `rdgw-users` and the login flow that enforces it.
+The same script creates the clients for [14](../docs/14-guacamole.md) and [15](../docs/15-rd-web-access.md) (`CLIENT_ID`, `REDIRECT_URI`, `IMPLICIT`).
 
 ## WAP variant (alternative to HAProxy)
 

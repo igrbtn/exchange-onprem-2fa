@@ -3,6 +3,9 @@
 Publish RDP through the same HAProxy + Keycloak stack, with the same second factor users
 already have for OWA. No Entra ID, no RADIUS.
 
+This variant is for the stock mstsc client. For RDP in the browser see [14 Guacamole](14-guacamole.md)
+and [15 RD Web Access](15-rd-web-access.md).
+
 ```
 Browser --https://rdgw.corp.example/connect?host=rdsh01...--> HAProxy --> rdpgw
         --> Keycloak: password + TOTP + role check --> .rdp file with a short-lived token

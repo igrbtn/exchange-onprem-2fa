@@ -1,0 +1,65 @@
+# Apache Guacamole behind HAProxy, sign-in through Keycloak (docs/14-guacamole.md).
+# Settings live in .env (see .env.example). HAProxy reaches it on 127.0.0.1:8088.
+services:
+  guacd:
+    image: guacamole/guacd:1.6.0
+    container_name: guacd
+    restart: unless-stopped
+    dns: ["${DNS_SERVER}"]
+    networks: [guac]
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: guac-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guacamole
+      POSTGRES_USER: guacamole
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+      # schema only: the default guacadmin/guacadmin account is never created
+      - ./001-create-schema.sql:/docker-entrypoint-initdb.d/001-create-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "guacamole", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+    networks: [guac]
+
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    container_name: guacamole
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8088:8080"
+    environment:
+      WEBAPP_CONTEXT: ROOT
+      GUACD_HOSTNAME: guacd
+      POSTGRESQL_ENABLED: "true"
+      POSTGRESQL_HOSTNAME: postgres
+      POSTGRESQL_DATABASE: guacamole
+      POSTGRESQL_USERNAME: guacamole
+      POSTGRESQL_PASSWORD: ${DB_PASSWORD}
+      OPENID_ENABLED: "true"
+      OPENID_ISSUER: https://${KC_FQDN}/realms/${KC_REALM}
+      OPENID_AUTHORIZATION_ENDPOINT: https://${KC_FQDN}/realms/${KC_REALM}/protocol/openid-connect/auth
+      OPENID_JWKS_ENDPOINT: https://${KC_FQDN}/realms/${KC_REALM}/protocol/openid-connect/certs
+      OPENID_CLIENT_ID: guacamole
+      OPENID_REDIRECT_URI: https://${GUAC_FQDN}/
+      OPENID_USERNAME_CLAIM_TYPE: preferred_username
+      OPENID_GROUPS_CLAIM_TYPE: groups
+      EXTENSION_PRIORITY: openid          # straight to Keycloak, no local login form
+      REMOTE_IP_VALVE_ENABLED: "true"     # real client address in the history and logs
+      JAVA_OPTS: -Xmx384m -Djavax.net.ssl.trustStore=/etc/guac-trust.p12 -Djavax.net.ssl.trustStorePassword=changeit
+    volumes:
+      - ./trust.p12:/etc/guac-trust.p12:ro
+    extra_hosts:
+      - "${KC_FQDN}:${KC_IP}"
+    networks: [guac]
+
+networks:
+  guac:
+volumes:
+  db:

@@ -59,3 +59,5 @@ federation, and themeable login pages. AD FS stays as the protocol broker Exchan
 8. [08-keycloak-login-theme.md](08-keycloak-login-theme.md) - login page customization.
 9. [09-troubleshooting.md](09-troubleshooting.md) - every error we hit and its fix.
 10. [13-rd-gateway.md](13-rd-gateway.md) - optional: RDP through the same TOTP.
+11. [14-guacamole.md](14-guacamole.md) - optional: RDP in the browser, no mstsc.
+12. [15-rd-web-access.md](15-rd-web-access.md) - optional: Microsoft RD Web Access behind the same TOTP.
