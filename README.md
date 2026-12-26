@@ -94,6 +94,10 @@ freely. All are field-tested on the same lab.
 the user passes password + TOTP in the browser and opens the downloaded `.rdp` in the stock mstsc.
 Uses the open-source rdpgw instead of the Windows RD Gateway role, which cannot prompt for a code.
 
+[![RD Gateway sign-in with a password and a one-time code](docs/media/rdgw-2fa.gif)](docs/media/rdgw-2fa.mp4)
+
+*Lab recording, waits shortened. Click for the [MP4](docs/media/rdgw-2fa.mp4).*
+
 ### Which to pick
 
 - **Fastest working baseline:** HAProxy + Keycloak - follow [02](docs/02-adfs-keycloak.md) -> [08](docs/08-keycloak-login-theme.md).
@@ -103,7 +107,7 @@ Uses the open-source rdpgw instead of the Windows RD Gateway role, which cannot 
 ## Repository layout
 
 ```
-docs/     step-by-step guides (00..13)
+docs/     step-by-step guides (00..13), media/ with the RD Gateway demo
 scripts/  PowerShell (AD FS, Exchange, client, WAP, adfs-mfa) + Keycloak helpers
 config/   HAProxy, Coraza WAF, rdpgw, Keycloak login theme (templates)
 ```

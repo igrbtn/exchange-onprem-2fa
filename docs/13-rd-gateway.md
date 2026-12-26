@@ -15,6 +15,11 @@ The gateway is [rdpgw](https://github.com/bolkedebruin/rdpgw), an open-source im
 the RD Gateway protocol (MS-TSGU). It replaces the Windows RD Gateway role; the stock
 `mstsc.exe` client is unchanged.
 
+![Sign-in from the link to the server desktop](media/rdgw-2fa.gif)
+
+*Lab recording from a Windows Server 2022 machine outside the domain, waits shortened
+([MP4](media/rdgw-2fa.mp4)).*
+
 ## Why not the Windows RD Gateway role
 
 The RD Gateway sign-in in mstsc has **no field for a one-time code**. Microsoft says the same in
@@ -115,6 +120,9 @@ https://rdgw.corp.example/connect?host=rdsh01.corp.example:3389
 Password, code, the `.rdp` file downloads, open it, sign in to Windows. The file is good for one
 sitting; start from the link next time.
 
+Edge holds the download back with "could harm your device": the user has to press **Keep**, then
+**Open file**. Tell users about it in advance.
+
 mstsc warns about an **unknown publisher**, because the file is unsigned. Sign it with a
 code-signing or server certificate the clients trust (`Client.SigningCert` and `Client.SigningKey`
 in `rdpgw.yaml`) before rolling out, otherwise you train users to click through the warning.
@@ -122,7 +130,7 @@ Signing was not tested here.
 
 ## What was tested
 
-Windows 11 23H2 client, HAProxy 2.8, Keycloak 26.7, rdpgw 3.2.1, Windows Server 2022 target with
+Windows 11 23H2 and Windows Server 2022 clients, HAProxy 2.8, Keycloak 26.7, rdpgw 3.2.1, Windows Server 2022 target with
 NLA. The refusals were tried with a scripted MS-TSGU client, not just by reading the configuration.
 
 | Attempt | Result |
