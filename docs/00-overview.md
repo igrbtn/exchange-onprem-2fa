@@ -58,3 +58,4 @@ federation, and themeable login pages. AD FS stays as the protocol broker Exchan
 7. [07-eas-mobile.md](07-eas-mobile.md) - mobile EAS.
 8. [08-keycloak-login-theme.md](08-keycloak-login-theme.md) - login page customization.
 9. [09-troubleshooting.md](09-troubleshooting.md) - every error we hit and its fix.
+10. [13-rd-gateway.md](13-rd-gateway.md) - optional: RDP through the same TOTP.

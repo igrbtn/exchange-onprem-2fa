@@ -25,6 +25,9 @@ the incoming claims in the token.
 PowerShell scripts assume the AD FS module / Exchange Management Shell is available. The shell
 script needs `kcadm.sh` on PATH and Keycloak admin credentials in environment variables.
 
+Optional, RDP through the same 2FA (see [../docs/13-rd-gateway.md](../docs/13-rd-gateway.md)):
+`keycloak/create-rdgw-client.sh` - OIDC client, role `rdgw-users` and the login flow that enforces it.
+
 ## WAP variant (alternative to HAProxy)
 
 If you use AD FS Web Application Proxy instead of HAProxy (see

@@ -1,0 +1,27 @@
+# Copy to rdpgw.yaml, fill in the CHANGE_ME values, chown 1001, chmod 600. Never commit it.
+# The three keys must be EXACTLY 32 characters: openssl rand -hex 16
+# A key of any other length is silently replaced by a random one at every start.
+Server:
+  Authentication:
+    - openid
+  Tls: disable                      # HAProxy terminates TLS
+  Port: 9443
+  GatewayAddress: https://rdgw.corp.example
+  TrustedProxies:
+    - 172.30.53.1/32                # the bridge gateway from docker-compose.yml, nothing wider
+  HostSelection: unsigned           # /connect?host=... must match an entry of Hosts
+  Hosts:
+    - rdsh01.corp.example:3389
+    - rdsh02.corp.example:3389
+  SessionKey: CHANGE_ME
+  SessionEncryptionKey: CHANGE_ME
+OpenId:
+  ProviderUrl: https://kc.corp.example/realms/corp
+  ClientId: rdpgw
+  ClientSecret: CHANGE_ME
+Caps:
+  TokenAuth: true
+  EnableClipboard: true             # all other redirections stay off by default
+Security:
+  PAATokenSigningKey: CHANGE_ME
+  VerifyClientIp: true

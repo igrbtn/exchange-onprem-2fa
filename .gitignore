@@ -3,6 +3,7 @@
 .env*
 !.env.example
 *.pem
+config/rdpgw/rdpgw.yaml
 *.pfx
 *.key
 *.crt

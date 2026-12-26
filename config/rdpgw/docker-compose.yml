@@ -1,0 +1,42 @@
+# rdpgw - RD Gateway (MS-TSGU) that signs users in through OpenID Connect.
+# Run it on the HAProxy host; HAProxy terminates TLS and reaches it on 127.0.0.1:9443.
+# See docs/13-rd-gateway.md. Validated with v3.2.1.
+
+services:
+  rdpgw:
+    image: ghcr.io/bolkedebruin/rdpgw:v3.2.1
+    container_name: rdpgw
+    restart: unless-stopped
+    command: ["-c", "/etc/rdpgw/rdpgw.yaml"]
+    # Localhost only: with Tls: disable the listener is plain HTTP.
+    ports:
+      - "127.0.0.1:9443:9443"
+    environment:
+      # Internal CA that issued the Keycloak certificate. This REPLACES the system
+      # bundle, so drop both lines if kc.corp.example has a public certificate.
+      SSL_CERT_FILE: /etc/rdpgw/ca.pem
+    volumes:
+      # Runs as UID 1001: chown 1001 rdpgw.yaml && chmod 600 rdpgw.yaml
+      - ./rdpgw.yaml:/etc/rdpgw/rdpgw.yaml:ro
+      - ./ca.pem:/etc/rdpgw/ca.pem:ro
+    extra_hosts:
+      # Same issuer URL as the browser sees, reached through HAProxy.
+      - "kc.corp.example:10.0.0.30"
+    dns:
+      - 10.0.0.10        # AD DNS, resolves the RDP hosts
+    networks:
+      - rdpgw
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Fixed subnet: HAProxy shows up inside the container as the bridge gateway, and that
+# address must match Server.TrustedProxies in rdpgw.yaml.
+networks:
+  rdpgw:
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24
+          gateway: 172.30.53.1
