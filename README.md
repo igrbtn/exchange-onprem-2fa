@@ -105,9 +105,10 @@ passed TOTP is the user who logs on.
 [![RDP in a browser tab after a password and a one-time code](docs/media/guac-2fa.gif)](docs/media/guac-2fa.mp4)
 
 [15-rd-web-access.md](docs/15-rd-web-access.md) puts the **Microsoft RD Web Access and RD Gateway roles**
-behind the same TOTP. Users work in the Microsoft HTML5 client; mstsc from outside is refused.
+behind the same TOTP. One sign-in with name, password and code opens the portal and the Windows session
+in the Microsoft HTML5 client; mstsc from outside is refused.
 
-[![RD Web Access after a password and a one-time code](docs/media/rdweb-2fa.gif)](docs/media/rdweb-2fa.mp4)
+[![RD Web Access after one sign-in with a one-time code](docs/media/rdweb-2fa.gif)](docs/media/rdweb-2fa.mp4)
 
 ### Which to pick
 
@@ -120,7 +121,7 @@ behind the same TOTP. Users work in the Microsoft HTML5 client; mstsc from outsi
 ```
 docs/     step-by-step guides (00..15), media/ with the RDP demos
 scripts/  PowerShell (AD FS, Exchange, client, WAP, adfs-mfa) + Keycloak helpers
-config/   HAProxy, Coraza WAF, rdpgw, Guacamole, oauth2-proxy for RD Web, Keycloak login theme (templates)
+config/   HAProxy, Coraza WAF, rdpgw, Guacamole, sign-in page for RD Web, Keycloak login theme (templates)
 ```
 
 ## Quick start

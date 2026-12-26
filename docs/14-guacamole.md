@@ -19,7 +19,8 @@ Browser --https://guac.corp.example--> HAProxy --> Guacamole --> Keycloak: passw
 | Client | stock mstsc | browser | browser |
 | Windows roles needed | none | none | full RDS deployment |
 | RDS CALs | as usual | as usual | as usual, per user |
-| User is limited to their own account | no | name is filled in by Keycloak | no |
+| Password typed | in Keycloak and in Windows | in Keycloak and in Windows | once |
+| User is limited to their own account | no | name is filled in by Keycloak | the page passes on the same account |
 | Several monitors, USB, best performance | yes | no | no |
 
 ## 1. Name and certificate

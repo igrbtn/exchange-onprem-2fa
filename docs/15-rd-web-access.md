@@ -1,17 +1,22 @@
 # 15 - Microsoft RD Web Access behind the same TOTP
 
 The Microsoft roles stay as they are: RD Web Access, RD Gateway, Connection Broker and Session Host.
-A small proxy (oauth2-proxy) in front of them lets a request through only after password + TOTP in
-Keycloak. Users work in the Microsoft HTML5 client, in the browser.
+Users enter name, password and one-time code **once**. Keycloak checks all three, and the same account
+is passed on to the Microsoft HTML5 client and to the Windows session.
 
-![RD Web Access after password and TOTP](media/rdweb-2fa.gif)
+![RD Web Access after one sign-in with TOTP](media/rdweb-2fa.gif)
 
 *Lab recording, waits shortened ([MP4](media/rdweb-2fa.mp4)).*
 
 ```
-Browser --https://rds.corp.example--> HAProxy --> oauth2-proxy --> Keycloak: password + TOTP + role
-        --same address + cookie-----> HAProxy --> oauth2-proxy --> rds01: /RDWeb, /remoteDesktopGateway --> desktop
+Browser --https://rds.corp.example/gate/--> HAProxy --> rdweb-gate --> Keycloak: password + TOTP
+        <-- signed cookie
+        --same address + cookie--> HAProxy (checks the cookie) --> rds01: /RDWeb, /remoteDesktopGateway
 ```
+
+`rdweb-gate` is a small sign-in page from this repository ([`config/rdweb/gate/`](../config/rdweb/gate/)).
+Why not the normal Keycloak page: OIDC never hands the password over, and the Microsoft client needs it
+for RD Gateway and for the Windows logon. With a Keycloak redirect users have to type it twice.
 
 Pick this variant if you already have, or need, an RDS deployment with collections and RemoteApp. If
 you only need a desktop in the browser, [14](14-guacamole.md) is much smaller. The comparison
@@ -82,54 +87,86 @@ Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow | Where-Objec
 ## 4. Keycloak
 
 ```bash
-export KC_URL=http://10.0.0.10:8080 KC_REALM=corp RDGW_FQDN=rdgw.corp.example
+export KC_URL=http://10.0.0.10:8080 KC_REALM=corp
 export KC_ADMIN=admin KC_ADMIN_PASSWORD=...     # from your secret store
-CLIENT_ID=rdweb REDIRECT_URI=https://rds.corp.example/oauth2/callback \
-  ./scripts/keycloak/create-rdgw-client.sh
+CLIENT_ID=rdweb-gate ./scripts/keycloak/create-otp-grant-client.sh
 ```
 
-It is the same login flow as in [13](13-rd-gateway.md): TOTP always, access only with the role `rdgw-users`.
+The script creates a direct-grant flow with password and OTP both REQUIRED, and a client bound to it.
+Access needs the realm role `rdgw-users`, as in [13](13-rd-gateway.md); create the role there or by hand.
+Turn on brute force detection in the realm.
 
-## 5. oauth2-proxy and HAProxy
+## 5. Sign-in page and HAProxy
 
-Copy [`config/rdweb/`](../config/rdweb/) to `/etc/rdweb` on the HAProxy host, add the CA as `ca.pem`:
+Copy [`config/rdweb/`](../config/rdweb/) to `/etc/rdweb` on the HAProxy host. Add `ca.pem` with the issuing CAs of
+**both** certificates, Keycloak's public one and the one of the RDS server:
 
 ```bash
 cd /etc/rdweb
-cp .env.example .env && chmod 600 .env          # names, addresses, client and cookie secrets
-docker compose up -d && docker logs oauth2-proxy
+cp .env.example .env && chmod 600 .env          # names, addresses, client secret
+openssl genrsa -out gate.key 2048               # signs the cookie
+openssl rsa -in gate.key -pubout -out /etc/haproxy/certs/rdweb-gate.pub.pem
+chown 10001 gate.key && chmod 400 gate.key
+docker compose up -d --build && docker logs rdweb-gate
+
+sed -i 's/#RDWEB //' /etc/haproxy/haproxy.cfg   # turn on the RD Web rules
+haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl reload haproxy
 ```
 
-[`config/haproxy/haproxy.cfg`](../config/haproxy/haproxy.cfg) contains the `h_rds` ACL and `be_rdweb`.
-The backend is oauth2-proxy, **not** the Windows server.
+[`config/haproxy/haproxy.cfg`](../config/haproxy/haproxy.cfg) contains the rules (needs HAProxy 2.5+).
+Without a valid cookie only `/gate/` is reachable. HAProxy checks the RS256 signature, the audience and
+the expiry itself, on every request.
+
+How the account gets into the Microsoft client: the page puts it into the tab's `sessionStorage`, and
+`sso.js`, added to the client page, removes it at once, fills in the client's form and submits it. After a
+page reload the client asks for the Windows password again, without the code.
 
 > **Gotcha - do not redirect or block `/RDWeb/Pages`.** It looks like the old portal that nobody
 > needs, but the HTML5 client posts the sign-in to `/RDWeb/Pages/en-US/login.aspx`. Without it the
 > client says "Sign in failed. Check if your current environment is correctly configured."
 
+> **Gotcha - Keycloak answers 500 to a user without an enrolled authenticator** if the password is
+> correct. The page gives the same reply as for a wrong password, otherwise it would confirm guesses.
+
 ## What was tested
 
-Windows Server 2022 with all roles on one server, web client 2.1.87, oauth2-proxy 7.12, Keycloak
-26.7, HAProxy 2.8, Edge.
+Windows Server 2022 with all roles on one server, web client 2.1.87, Keycloak 26.7, HAProxy 2.8, Edge.
 
 | Attempt | Result |
 | --- | --- |
-| Password + TOTP, then the Windows account in the client | desktop in the tab; events 200, 300, 302 in the RD Gateway log |
-| `/RDWeb`, the feed, `/remoteDesktopGateway`, `/rpc` without the cookie | redirect to Keycloak |
-| Gateway WebSocket and `RDG_OUT_DATA` without the cookie | redirect to Keycloak |
-| NTLM with a correct AD password, no TOTP | redirect to Keycloak |
-| Forged cookie, forged `X-Forwarded-User` / `-Groups` | redirect to Keycloak |
+| Name, password, code once | portal, then the desktop, no further prompts |
+| `/RDWeb`, the feed, the client without the cookie | redirect to the sign-in page |
+| `/remoteDesktopGateway`, `/rpc`, `RDG_OUT_DATA` without the cookie | 403 |
+| NTLM with a correct AD password, no code | 403 |
+| Correct password with a wrong code, or no authenticator enrolled | refused, same reply |
+| The same one-time code a second time | refused |
+| 40 parallel sign-ins from one address | 10 checked, the rest 429 |
+| Cookie: expired, without expiry, other audience, other key, changed, `alg: none`, HS256 with the public key | 403 |
+| Path traversal through `/gate/` | 403 or 404 |
+| Sign-in request from another origin | 400 |
 | HTTPS to the Windows server from another LAN host | blocked by the firewall |
 
-Not tested: RemoteApp, several session hosts, a separate gateway server, Safari and Firefox.
+Not tested: RemoteApp, several session hosts, a separate gateway server, Safari and Firefox, and mstsc
+itself (only its gateway request).
 
 ## Know the limits
 
-- **The user signs in twice**, in Keycloak and in the web client. oauth2-proxy does not pass the
-  password on, and RD Web does not accept OIDC.
-- **The two sign-ins are not tied together.** After TOTP as user A one can sign in to RD Web as user
-  B, knowing B's password. The oauth2-proxy and RD Gateway logs show both names.
-- **The cookie lives 10 hours** (`OAUTH2_PROXY_COOKIE_EXPIRE`). Disabling a user in Keycloak does not
-  end it earlier; disabling the account in AD stops the Windows sign-in.
-- The RD Gateway log shows the HAProxy address. The real one is in the HAProxy and oauth2-proxy logs.
+- **The password goes through this page**, not only through Keycloak. It is not stored or logged, but the
+  HAProxy host becomes as sensitive as Keycloak.
+- **Sign-in is separate from OWA.** There is no Keycloak SSO session, and users enroll the authenticator
+  elsewhere, for example at the first OWA sign-in.
+- **`sso.js` depends on the markup of the Microsoft client.** If an update changes it, the client shows its
+  own form and users type the Windows account by hand; the second factor still holds. Test after
+  `Publish-RDWebClientPackage`.
+- **The cookie does not limit the Windows account.** The page always passes on the account that passed
+  TOTP, but someone with a valid cookie can sign in to RD Web by hand as another user, knowing that
+  user's password.
+- **The cookie lives 10 hours** (`COOKIE_HOURS`) and cannot be revoked one by one. Disabling the account
+  in AD stops the Windows sign-in. To end all cookies, make a new `gate.key` **and** its public part as in
+  step 5, reload HAProxy and run `docker compose restart`.
+- **Signing out of the Microsoft client leaves the cookie.** On a shared computer close the browser or open
+  `/gate/logout`.
+- The limit of failed attempts (10 in 5 minutes per address) is in memory and is reset by a restart.
+  HAProxy also limits `/gate/login` to 20 requests in 10 seconds.
+- The RD Gateway log shows the HAProxy address. The real one is in the HAProxy and rdweb-gate logs.
 - RDP from inside the network is untouched, see [13](13-rd-gateway.md#know-the-limits).

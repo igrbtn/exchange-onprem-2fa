@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote desktop sign-in</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef2f7;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#1b2733}
+form{box-sizing:border-box;width:min(360px,92vw);background:#fff;padding:32px;border-radius:8px;box-shadow:0 8px 30px #0a2a4a1f}
+h1{margin:0 0 20px;font-size:22px}
+label{display:block;margin:14px 0 4px;font-size:14px;font-weight:600}
+input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #8a97a6;border-radius:4px;font:inherit}
+input:focus,button:focus-visible{outline:2px solid #0b6bcb;outline-offset:1px}
+button{width:100%;margin-top:22px;padding:11px;border:0;border-radius:4px;background:#0a3d62;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+p{min-height:20px;margin:14px 0 0;color:#a4161a;font-size:14px}
+</style>
+</head>
+<body>
+<form id="f">
+<h1>Remote desktop</h1>
+<label for="u">Username</label>
+<input id="u" autocomplete="username" placeholder="user@corp.example" autocapitalize="none" spellcheck="false" required autofocus>
+<label for="p">Password</label>
+<input id="p" type="password" autocomplete="current-password" required>
+<label for="o">One-time code</label>
+<input id="o" autocomplete="one-time-code" inputmode="numeric" maxlength="8" required>
+<button id="b">Sign in</button>
+<p id="e" role="alert"></p>
+</form>
+<script src="/gate/login.js"></script>
+</body>
+</html>

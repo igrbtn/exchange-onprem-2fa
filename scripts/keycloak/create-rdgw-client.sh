@@ -13,9 +13,8 @@
 # Needs kcadm.sh in PATH, or set KCADM=/opt/keycloak/bin/kcadm.sh. No Keycloak at hand - use its image:
 #   docker run --rm -i -e KC_URL -e KC_REALM -e RDGW_FQDN -e CLIENT_ID -e IMPLICIT -e REDIRECT_URI -e KC_ADMIN -e KC_ADMIN_PASSWORD \
 #     -e KCADM=/opt/keycloak/bin/kcadm.sh --entrypoint bash quay.io/keycloak/keycloak:26.7 -s < create-rdgw-client.sh
-# The other web variants use the same flow and role with their own client:
+# Guacamole (docs/14-guacamole.md) uses the same flow and role with its own client:
 #   CLIENT_ID=guacamole IMPLICIT=true REDIRECT_URI=https://guac.corp.example/
-#   CLIENT_ID=rdweb REDIRECT_URI=https://rds.corp.example/oauth2/callback
 # Safe to re-run: existing objects are kept. The client secret is NOT printed; the last
 # line shows the command that reads it.
 set -euo pipefail

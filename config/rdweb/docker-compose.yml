@@ -1,38 +1,38 @@
-# oauth2-proxy: password + TOTP in Keycloak before anything of RD Web / RD Gateway is
-# reachable (docs/15-rd-web-access.md). Settings live in .env (see .env.example).
+# Sign-in page for RD Web Access: password + TOTP once (docs/15-rd-web-access.md).
+# HAProxy verifies its cookie before anything of RD Web / RD Gateway is reachable.
 services:
-  oauth2-proxy:
-    image: quay.io/oauth2-proxy/oauth2-proxy:v7.12.0
-    container_name: oauth2-proxy
+  rdweb-gate:
+    build: ./gate
+    image: rdweb-gate:1.0.0
+    container_name: rdweb-gate
     restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     ports:
-      - "127.0.0.1:4180:4180"
+      - "127.0.0.1:4180:8080"
     environment:
-      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
-      OAUTH2_PROXY_PROVIDER: oidc
-      OAUTH2_PROXY_OIDC_ISSUER_URL: https://${KC_FQDN}/realms/${KC_REALM}
-      OAUTH2_PROXY_CLIENT_ID: rdweb
-      OAUTH2_PROXY_CLIENT_SECRET: ${CLIENT_SECRET}
-      OAUTH2_PROXY_REDIRECT_URL: https://${RDS_FQDN}/oauth2/callback
-      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
-      OAUTH2_PROXY_SCOPE: openid email profile
-      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
-      OAUTH2_PROXY_INSECURE_OIDC_ALLOW_UNVERIFIED_EMAIL: "true"   # users come from AD, nobody verifies the mail
-      OAUTH2_PROXY_ALLOWED_GROUPS: rdgw-users                     # second check after the Keycloak flow
-      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
-      OAUTH2_PROXY_COOKIE_SECRET: ${COOKIE_SECRET}
-      OAUTH2_PROXY_COOKIE_NAME: __Host-rdweb
-      OAUTH2_PROXY_COOKIE_SECURE: "true"
-      OAUTH2_PROXY_COOKIE_SAMESITE: lax
-      OAUTH2_PROXY_COOKIE_EXPIRE: 10h
-      OAUTH2_PROXY_REVERSE_PROXY: "true"
-      # leave the Authorization header to RD Web and RD Gateway
-      OAUTH2_PROXY_PASS_BASIC_AUTH: "false"
-      OAUTH2_PROXY_PASS_USER_HEADERS: "false"
-      OAUTH2_PROXY_UPSTREAMS: https://${RDS_FQDN}/
-      SSL_CERT_FILE: /etc/ca.pem
+      RDS_FQDN: ${RDS_FQDN}
+      KC_FQDN: ${KC_FQDN}
+      KC_REALM: ${KC_REALM}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      ROLE: rdgw-users
+      COOKIE_HOURS: "10"
+      CA_FILE: /etc/gate/ca.pem
+      KEY_FILE: /etc/gate/gate.key
     volumes:
-      - ./ca.pem:/etc/ca.pem:ro
+      - ./ca.pem:/etc/gate/ca.pem:ro
+      - ./gate.key:/etc/gate/gate.key:ro
     extra_hosts:
       - "${KC_FQDN}:${KC_IP}"
       - "${RDS_FQDN}:${RDS_IP}"      # the public name, but the internal address
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/gate/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.41.0/29    # known to haproxy.cfg (rd_gate_src)
