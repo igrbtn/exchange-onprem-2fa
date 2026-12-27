@@ -122,6 +122,11 @@ Microsoft sign-in page, and RD Web through Application Proxy without inbound por
 
 [![mstsc through RD Gateway with Approve in Microsoft Authenticator](docs/media/rdg-entra.gif)](docs/media/rdg-entra.mp4)
 
+With Entra ID the in-house agent asks for the code from Microsoft Authenticator
+[right on the server](docs/16-rdp-logon-agent.md#entra-id-instead-of-keycloak), without a gateway:
+
+[![mstsc, then a code from Microsoft Authenticator on the server](docs/media/rdp-agent-entra.gif)](docs/media/rdp-agent-entra.mp4)
+
 ### Which to pick
 
 - **Fastest working baseline:** HAProxy + Keycloak - follow [02](docs/02-adfs-keycloak.md) -> [08](docs/08-keycloak-login-theme.md).
@@ -173,7 +178,7 @@ Passwords, thumbprints, and client secrets are always placeholders like
 ## Status
 
 Validated end-to-end: OWA/ECP browser TOTP, Coraza WAF on OWA, Outlook Classic modern auth
-(MAPI + EWS OAuth), macOS/iOS Mail EAS, RD Gateway TOTP with mstsc on Windows 11, RDP in the browser with Guacamole and with Microsoft RD Web Access, TOTP at the RDP logon with the in-house agent, Entra MFA for RD Gateway, rdpgw, Guacamole and RD Web. Contributions and issues welcome.
+(MAPI + EWS OAuth), macOS/iOS Mail EAS, RD Gateway TOTP with mstsc on Windows 11, RDP in the browser with Guacamole and with Microsoft RD Web Access, TOTP at the RDP logon with the in-house agent, Entra MFA for RD Gateway, rdpgw, Guacamole, RD Web and the in-house agent. Contributions and issues welcome.
 
 ## License
 

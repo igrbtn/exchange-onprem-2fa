@@ -16,7 +16,8 @@ second factor for RDP can come from there. Four entrances were built and tested 
 and Conditional Access without extra Windows roles. D if you already run RDS and do not want to open ports.
 
 All of them guard the entrance. RDP from inside the LAN still works with a password alone: close
-3389 with the firewall, or see [16](16-rdp-logon-agent.md).
+3389 with the firewall, or put the second factor on the server itself. Our in-house agent does that
+with Entra ID too, see [16](16-rdp-logon-agent.md#entra-id-instead-of-keycloak).
 
 ## What you need
 

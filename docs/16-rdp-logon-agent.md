@@ -32,7 +32,41 @@ server. There is nothing to install on the client.
   [create-otp-grant-client.sh](../scripts/keycloak/create-otp-grant-client.sh).
 - The code is checked for the same account that logs on to Windows, not for a name typed separately.
 
-## Tested
+## Entra ID instead of Keycloak
+
+The agent can also check the code with Microsoft Entra ID. It is then a RADIUS client of an NPS with
+the Entra MFA extension:
+
+![mstsc with name and password, then a code from Microsoft Authenticator](media/rdp-agent-entra.gif)
+
+*Lab recording, waits shortened ([MP4](media/rdp-agent-entra.mp4)).*
+
+```
+server (agent) --RADIUS, PAP: name, password--> NPS --> AD: password
+               <--Access-Challenge------------   |
+               --code------------------------>   +--> Entra ID: code
+               <--Access-Accept---------------
+```
+
+- Only a **code** from the authenticator app counts. The agent refuses a push approval: it cannot
+  tell it from a user whom NPS let through without MFA.
+- **The NPS has to be patched.** With updates of January 2024 it did not sign its answers
+  (`Message-Authenticator`), and the agent refuses unsigned answers because they can be forged
+  (CVE-2024-3596). With the cumulative update of September 2026 all answers were signed.
+- `OVERRIDE_NUMBER_MATCHING_WITH_OTP` must not be `FALSE` on this NPS. RD Gateway needs exactly `FALSE`
+  ([17](17-entra-mfa.md#a-windows-rd-gateway-with-the-nps-extension)), so the two need separate NPS servers.
+- The Windows password travels to the NPS in RADIUS. Keep that traffic in a protected segment or in IPsec.
+
+| Case, Server 2022, NPS extension 1.2.2893 | Result |
+| --- | --- |
+| Right code | logon, about 3 seconds after Enter |
+| Wrong code | refused |
+| Right password, user not in Entra ID | refused |
+| NPS cannot reach Entra ID | refused after 20 seconds |
+
+Not tested with Entra ID: entering a used code again, an unanswered push, several wrong codes in a row.
+
+## Tested with Keycloak
 
 Windows Server 2022, NLA on, Keycloak 26.7, stock mstsc:
 
