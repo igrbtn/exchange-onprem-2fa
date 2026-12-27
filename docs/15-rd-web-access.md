@@ -20,7 +20,8 @@ for RD Gateway and for the Windows logon. With a Keycloak redirect users have to
 
 Pick this variant if you already have, or need, an RDS deployment with collections and RemoteApp. If
 you only need a desktop in the browser, [14](14-guacamole.md) is much smaller. The comparison
-table is [there](14-guacamole.md#which-rdp-variant-to-pick).
+table is [there](14-guacamole.md#which-rdp-variant-to-pick). With Entra MFA and no inbound ports:
+[17](17-entra-mfa.md#d-rd-web-through-application-proxy).
 
 > **Only the browser client works from outside.** The 2FA result is a cookie. The browser sends it
 > with the portal pages and with the gateway WebSocket. mstsc and the Remote Desktop apps open

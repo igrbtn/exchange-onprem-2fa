@@ -25,6 +25,7 @@ Browser --https://guac.corp.example--> HAProxy --> Guacamole --> Keycloak: passw
 
 All three guard the entrance from outside. For RDP from inside the LAN see [16](16-rdp-logon-agent.md),
 an in-house agent on the server.
+With Entra MFA instead of Keycloak: [17](17-entra-mfa.md).
 
 ## 1. Name and certificate
 

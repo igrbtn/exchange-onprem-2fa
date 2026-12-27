@@ -32,11 +32,11 @@ So the code has to be entered somewhere else, or not at all:
 | Option | Second factor | Catch |
 | --- | --- | --- |
 | **rdpgw + Keycloak** (this guide) | TOTP, in the browser | replaces the Windows role; user starts from a web link, not from a saved mstsc shortcut |
-| RD Gateway + NPS -> RADIUS server | push approval only, no codes | needs a push-capable MFA server; Microsoft's own NPS extension needs Entra ID |
+| RD Gateway + NPS -> RADIUS server | push approval only, no codes | needs a push-capable MFA server; Microsoft's own NPS extension needs Entra ID, see [17](17-entra-mfa.md) |
 | RD Gateway behind [WAP](10-wap-variant.md) with AD FS pre-authentication | whatever AD FS enforces | the cookie reaches mstsc through the RDS ActiveX control: Internet Explorer or Edge IE mode only. Microsoft [requires pass-through](https://learn.microsoft.com/en-us/windows-server/remote/remote-access/web-application-proxy/publishing-applications-with-sharepoint,-exchange-and-rdg) for RemoteApp and mobile clients |
 
-Only the first row was built and tested here. The other two are summarized from vendor
-documentation.
+The first row is this guide, the second was tested with Entra MFA in [17](17-entra-mfa.md). The third
+is summarized from vendor documentation.
 
 This variant needs the Keycloak engine ([02](02-adfs-keycloak.md)). AD FS is not in the RDP path,
 so it does not combine with [native AD FS TOTP](11-native-adfs-totp.md) as written.
